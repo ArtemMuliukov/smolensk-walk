@@ -1,3 +1,4 @@
+import {gateFace,gateRoof,wallCover} from 'location/kopytenskaya'
 import {promenade as pondPromenade} from 'location/promenade'
 import {parkBoats} from 'location/parkBoats'
 import {marxStreet} from 'location/marxStreet'
@@ -200,30 +201,40 @@ export function decorate(T,scene,data,tex,obstacles,kit,level){
   }
   for(const b of data.buildings){
     if(!['tower','wall'].includes(b.custom))continue
-    const tower=b.custom==='tower',round=b.id==='98345083',h=tower?(round?18:15.5):10.7
+    const tower=b.custom==='tower',round=b.id==='98345083',h=b.id==='98345068'?18.9:tower?(round?18:15.5):10.7
     const p=b.poly,top=p.map(([x,z])=>new T.Vector2(x,z))
     const west=p.every(([x])=>x<-500),kopyt=b.id==='98345068'&&west
+    const datum=level(b.x,b.z),covered=b.id==='98345076'
     // OSM outlines in this district use both windings in the XZ plane.
     const winding=Math.sign(p.reduce((sum,[x,z],i)=>{
       const [X,Z]=p[(i+1)%p.length]
       return sum+x*Z-X*z
     },0))
-    for(const [a,i,j] of T.ShapeUtils.triangulateShape(top,[])){
+    if(!kopyt)for(const [a,i,j] of T.ShapeUtils.triangulateShape(top,[])){
       for(const k of [a,i,j]){vertices.push(p[k][0],h,p[k][1]);uv.push(p[k][0]/3,p[k][1]/3)}
     }
     for(let i=0;i<p.length;i++){
       const [x,z]=p[i],[X,Z]=p[(i+1)%p.length],L=hypot(X-x,Z-z),a=atan2(Z-z,X-x)
       if(L<.001)continue
-      const block=(u,y,v,w,H,d,c)=>box(x+cos(a)*u+sin(a)*v,y,z+sin(a)*u-cos(a)*v,w,H,d,c,a)
+      const block=(u,y,v,w,H,d,c)=>{
+        const X=x+cos(a)*u+sin(a)*v,Z=z+sin(a)*u-cos(a)*v
+        if(kopyt)part('rigidBox',X,y+datum-level(X,Z),Z,w,H,d,c,a)
+        else box(X,y,Z,w,H,d,c,a)
+      }
       // Subdivide long curtains so the plinth follows every change of grade.
       // The top edge stays on the straight chord shared with the roof.
       const count=Math.max(1,Math.ceil(L/1.8)),y0=level(x,z),y1=level(X,Z)
       const pt=(t,up)=>{const a=x+t*(X-x),b=z+t*(Z-z)
-        return [a,up?h+y0+t*(y1-y0)-level(a,b):-.46,b]}
+        return [a,up?(kopyt?h:h+y0+t*(y1-y0)-level(a,b)):-.46,b]}
       const dx=(X-x)/L,dz=(Z-z)/L,nx=dz*winding,nz=-dx*winding
       const faceNormal=[nx,0,nz]
       const point=(u,y,d,shade,scale=3.1)=>{
         const px=x+dx*u+nx*d,pz=z+dz*u+nz*d
+        if(kopyt){
+          // Keep the cornices horizontal, but let the stone foot meet the bank.
+          y+=(datum-level(px,pz))*Math.min(1,Math.max(0,(y-.92)/2))
+          shade*=1.22
+        }
         return [px,y,pz,(u+x*dx+z*dz)/scale,(y+level(px,pz)-y0)/scale,shade]
       }
       const panel=(batch,l,r,lo,hi,d,shade,scale)=>{
@@ -279,7 +290,7 @@ export function decorate(T,scene,data,tex,obstacles,kit,level){
         block((j+.5)*L/count,.98,0,L/count+.035,.16,.34,0xd3c2a8)
       }
       if(west){
-        const cap=.23,portal=kopyt&&(i===2||i===6)
+        const cap=.23,portal=kopyt&&(i===2||i===5)
         for(let j=0;j<count;j++){
           const l=j*L/count,r=(j+1)*L/count
           const spans=portal?[[l,Math.min(r,L*.51-1.45)],[Math.max(l,L*.51+1.45),r]]:[[l,r]]
@@ -300,28 +311,12 @@ export function decorate(T,scene,data,tex,obstacles,kit,level){
           const bays=Math.max(1,Math.round((L-1.6)/5.8)),spacing=(L-1.6)/bays
           for(let j=0;j<bays;j++)arch(.8+(j+.5)*spacing,1.08,4.2,spacing*.36,1.36,.23)
         }
-        if(kopyt&&L>8){
-          // The two gate faces look along the former bent passage. Their backing stays solid.
-          if(portal){
-            arch(L*.51,-.14,3.8,1.45,1.18,.34,true,.26)
-            arch(L*.51,6.12,6.71,.42,.37,.11,true,.52)
-          }
-          for(const [u,y] of [[L*.23,4.5],[L*.76,4.5],[L*.3,8.65],[L*.7,8.65]]){
-            arch(u,y,y+.71,.16,.15,.105,false,.31)
-            panel(westernStone,u-.26,u+.26,y-.10,y-.012,.18,.76)
-          }
-          for(const u of [L*.24,L*.5,L*.76]){
-            const center=point(u,12.25,.04,.32)
-            for(let k=0;k<12;k++){
-              const a=k*PI/6,b=(k+1)*PI/6
-              const ring=(angle,r,d,tint)=>point(u+r*cos(angle),12.25+r*sin(angle),d,tint)
-              masonryFace(westernBrick,[center,ring(a,.245,.04,.32),ring(b,.245,.04,.32)],faceNormal)
-              masonryFace(westernStone,[ring(a,.245,.04,.61),ring(b,.245,.04,.61),
-                ring(b,.33,.14,.86),ring(a,.33,.14,.86)],faceNormal)
-            }
-          }
+        if(kopyt){
+          gateFace({i,L,arch,block,panel,point,brick:westernBrick,stone:westernStone,
+            face:(batch,points)=>masonryFace(batch,points,faceNormal)})
+          continue
         }
-        if(!kopyt&&L>3&&(tower||nx<=.3)){
+        if(L>3&&(tower||nx<=.3)){
           const slits=Math.max(1,Math.round(L/5))
           for(let j=0;j<slits;j++){
             const u=(j+.5)*L/slits
@@ -357,13 +352,15 @@ export function decorate(T,scene,data,tex,obstacles,kit,level){
         }
       }
     }
-    if(tower){
-      const size=round?16:b.id==='98345068'?18.2:13,H=round?13:8.7
+    if(covered)wallCover(T,scene,b,level,h)
+    if(kopyt)gateRoof(T,scene,kit,b,level,h)
+    else if(tower){
+      const size=round?16:13,H=round?13:8.7
       const roofGeo=new T.ConeGeometry(size*(round?.5:.605),H,round?16:4)
       const roofUV=roofGeo.attributes.uv
       for(let j=0;j<roofUV.count;j++)roofUV.setXY(j,roofUV.getX(j)*9,roofUV.getY(j)*2.5)
       const roof=new T.Mesh(roofGeo,new T.MeshStandardMaterial({color:0x857663,map:tex('concrete_wall_004_Diffuse.jpg'),roughness:.89}))
-      roof.rotation.y=round?0:PI/4-(b.id==='98345068'?.617:b.x<0?.345:.23)
+      roof.rotation.y=round?0:PI/4-(b.x<0?.345:.23)
       roof.position.set(b.x,h+H/2,b.z);roof.castShadow=roof.receiveShadow=true;scene.add(roof)
       pole(b.x,h+H+.6,b.z,.105,2,.105,iron);ball(b.x,h+H+.3,b.z,.48,.54,.48,gold)
     }
