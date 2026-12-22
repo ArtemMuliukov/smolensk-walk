@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Смоленск · Карта детализации</title>
+<style>
+*{box-sizing:border-box}
+:root{color:#193d36;background:#f5f4ed;font:15px/1.45 system-ui,sans-serif;--line:#d5ded6;--deep:#133e36}
+body{margin:0}button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}a{color:#176255;text-underline-offset:3px}
+header,.toolbar,.flex,.legend,.foot{display:flex;align-items:center;gap:12px}
+header{background:var(--deep);color:#fffdf1;padding:16px 3vw}
+header svg{width:35px;height:40px;color:#edbd79}
+h1,h2,p{margin:0}h1,h2{font:normal 32px/1.15 Georgia,serif}header small{color:#c3dad2;font-size:14px}
+header a{margin-left:auto;color:#fce5b7}main{padding:18px 3vw}
+.toolbar{margin-bottom:16px;flex-wrap:wrap}
+input,select,button,.action{background:white;border:1px solid #becdc3;border-radius:8px;padding:10px 13px;min-width:0}
+input{flex:1;min-width:220px}
+select{max-width:100%}#pick{flex:1.2}
+button:hover,a.action:hover{background:#e2eee5}
+:focus-visible{outline:3px solid #cf7827;outline-offset:2px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(345px,31vw,470px);align-items:start;gap:18px}
+.panel,aside{background:#fffefa;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.panel{position:sticky;top:10px}
+.map{position:relative;background:radial-gradient(#d8ddd5 .8px,transparent 1px) 0 0/14px 14px,#f9f9f4}
+#plan{display:block;width:100%;height:clamp(380px,65vh,880px);touch-action:none;cursor:grab}
+#plan:active{cursor:grabbing}
+.cell{stroke:#fff;stroke-width:3;cursor:pointer}
+.place{font:600 32px system-ui;paint-order:stroke;stroke:#fffefa;stroke-width:9px;stroke-linejoin:round;fill:#143e35;text-anchor:middle}
+.cell:hover{fill:#fcdf99}
+.mark{pointer-events:none}
+#controls{position:absolute;top:12px;right:12px;display:grid;gap:6px}
+#controls button{font:22px/1 system-ui;width:40px;height:40px;padding:0;box-shadow:0 2px 6px #17372b0c}
+#north{position:absolute;left:18px;top:12px;font-weight:600;text-align:center;pointer-events:none}
+#north b{display:block;font-size:24px;line-height:1}
+#caption{position:absolute;left:14px;bottom:10px;font-size:12px;padding:3px 6px;background:#fffefaed;border-radius:5px;pointer-events:none}
+.legend,.foot{flex-wrap:wrap;font-size:13px;gap:8px 16px}
+.legend{padding:14px 18px;border-top:1px solid var(--line)}.legend span{display:flex;align-items:center;gap:6px}
+i{display:inline-block;width:12px;height:12px;border-radius:3px}
+.foot{justify-content:space-between;margin:10px 2px;color:#536960}
+aside{padding:22px}
+aside .flex{justify-content:space-between;flex-wrap:wrap}
+code,.label{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.04em}
+#state{padding:4px 8px;border-radius:5px;font-size:12px}
+h2{font-size:27px;margin:12px 0}
+#metrics,small{font-size:13px;color:#536960}
+#task{padding:14px 16px;background:#f5efe1;border-radius:9px;margin:18px 0}
+.label{display:block;text-transform:uppercase;letter-spacing:.09em;margin-bottom:6px;color:#7a5929}
+h3{font-size:16px;margin:14px 0 8px}
+ol{list-style:none;padding:0;font-size:14px;margin:8px 0}
+li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid #e8eee8}
+
+details{margin-top:12px;overflow-wrap:anywhere}summary{cursor:pointer;color:#16604f;font-weight:550}
+details p{margin:8px 0}
+.links{display:flex;flex-direction:column;gap:6px}
+.action{text-decoration:none;display:block;margin:6px 0;font-size:14px}
+.linkbox{margin-top:18px;border-top:1px solid var(--line);padding-top:10px}
+#links a{margin-right:12px}
+[hidden]{display:none!important}
+@media(max-width:940px){.layout{grid-template-columns:1fr}.panel{position:static}#plan{height:clamp(300px,50vh,540px)}header small{display:none}header{padding:12px 3vw}h1{font-size:24px}#pick{flex-basis:100%}.toolbar{gap:7px}.foot{margin-bottom:0}}
+@media(max-width:590px){main{padding:10px}header{gap:8px}header a{font-size:13px}header svg{width:24px}h1{font-size:21px}input,#filter{width:100%;flex-basis:100%}aside{padding:16px}.legend{font-size:12px;gap:6px 10px;padding:10px}#controls button{width:34px;height:34px}#caption{font-size:11px}}
+#detail{width:17px;min-width:0;height:17px;vertical-align:middle;accent-color:#176256}
+.toolbar label{white-space:nowrap;cursor:pointer}
+#links p{font-size:14px;margin-bottom:10px}
+#counts{margin:0 0 12px}#state{color:#153730}
+</style>
+<header>
+<svg viewBox="0 0 40 44" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 17 20 3l16 14H4ZM8 18v22h24V18M8 24h24M16 40v-7a4 4 0 0 1 8 0v7M14 18v6m12-6v6"/></svg>
+<h1>Смоленск</h1><small>Детализация города</small><a href="https://github.com/ArtemMuliukov/smolensk-walk/blob/main/docs/CITY-LAYERS.md">Как добавить место ↗</a>
+</header>
+<main>
+<div class="toolbar">
+<input id="search" type="search" aria-label="Поиск по адресу, месту или коду" placeholder="Адрес, место или код участка">
+<select id="filter" aria-label="Уровень детализации"><option value="">Все уровни</option></select>
+<select id="pick" aria-label="Найденные участки"></select>
+<label><input id="detail" type="checkbox"> Детали</label>
+<button id="clear" type="button">Сбросить</button>
+</div>
+<div class="layout">
+<section>
+<div class="panel">
+<div class="map">
+<svg id="plan" xmlns="http://www.w3.org/2000/svg" aria-label="Участки города. Для выбора с клавиатуры используйте список над картой."></svg>
+<div id="north">С<b>↑</b></div>
+<div id="controls"><button id="plus" aria-label="Приблизить">+</button><button id="minus" aria-label="Отдалить">−</button><button id="fit" title="Вся карта" aria-label="Вся карта">⛶</button></div>
+<div id="caption" role="status"></div>
+</div>
+<div class="legend" id="legend"></div>
+</div>
+<div class="foot"><span id="release"></span><a href="https://www.openstreetmap.org/copyright">© Участники OpenStreetMap · ODbL</a></div>
+</section>
+<aside id="info" aria-live="polite">
+<div class="flex"><code id="code"></code><b id="state"></b></div>
+<h2 id="title">Выберите участок</h2>
+<p id="metrics"></p>
+<div id="task"><span class="label">Что можно добавить</span><p id="next"></p></div>
+<div id="access"></div>
+<h3>Что есть на участке</h3>
+<ol id="counts"></ol>
+<details><summary>Как определён уровень</summary>
+<p>Карта показывает, насколько широко по участку распределены местные детали. Каждый квадрат 10 × 10 м учитывается один раз. Включите слой «Детали», чтобы увидеть их на плане.</p>
+<p>Учитываются группы элементов из модулей сцены, особые здания и витрины. Типовые фонари и лавки показаны справочно. Карта не оценивает сходство с реальным местом.</p></details>
+<div class="linkbox" id="links"></div>
+</aside>
+</div>
+<noscript>Включите JavaScript или откройте <a href="district-preview.svg">схему участков</a>.</noscript>
+</main>
+<script src="district-data.js"></script>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const {box,step,sectors,palette,labels,shapes,release}=atlas
+const ids=Object.keys(sectors)
+const repo='https://github.com/ArtemMuliukov/smolensk-walk'
+function add(parent,tag,value,props={}) {
+  const el=document.createElement(tag)
+  el.textContent=value
+  Object.assign(el,props)
+  parent.append(el)
+  return el
+}
+const plan=$('plan')
+const svg=(parent,tag,props)=>{
+  const el=document.createElementNS(plan.namespaceURI,tag)
+  for(const [k,v] of Object.entries(props))el.setAttribute(k,v)
+  parent.append(el)
+  return el
+}
+const border={d:shapes.bounds}
+svg(svg(svg(plan,'defs',{}),'clipPath',{id:'outline'}),'path',border)
+const clipped=svg(plan,'g',{'clip-path':'url(#outline)'})
+const tiles={}
+for(const id of ids) {
+  const s=sectors[id]
+  tiles[id]=svg(clipped,'rect',{x:s.x,y:s.z,width:step,height:step,class:'cell',fill:palette[s.level]})
+  svg(tiles[id],'title',{}).textContent=id+' · '+s.title+' · '+labels[s.level]
+  tiles[id].onclick=()=>{if(!dragged) select(id)}
+}
+const land=svg(clipped,'g',{class:'mark'})
+function shape(name,attrs){svg(land,'path',{d:shapes[name],...attrs})}
+shape('parks',{fill:'#73ab78',opacity:.23})
+shape('paths',{fill:'none',stroke:'#fff',opacity:.76,'stroke-width':2})
+shape('roads',{fill:'none',stroke:'#fff','stroke-width':6})
+shape('lakes',{fill:'#7bbac6'})
+shape('houses',{fill:'#234940',opacity:.42,'fill-rule':'evenodd'})
+svg(plan,'path',{...border,fill:'none',stroke:'#305c52','stroke-width':3,class:'mark'})
+const pins=svg(land,'g',{fill:'#164137',stroke:'white','stroke-width':2})
+for(const s of Object.values(sectors))for(const [id,title,x,z] of s.views)
+  svg(pins,'circle',{cx:x,cy:z,r:6})
+const squares=svg(land,'g',{fill:'#de4d24','fill-opacity':.88})
+for(const s of Object.values(sectors)) {
+  const d=s.local.map(([x,z])=>'M'+x+','+z+'h10v10h-10Z').join('')
+  if(d)svg(squares,'path',{d})
+}
+squares.style.display='none'
+$('detail').onchange=()=>{
+  squares.style.display=$('detail').checked?'':'none'
+  pins.style.display=$('detail').checked?'none':''
+  $('pointKey').style.color=$('detail').checked?'#be3d18':''
+  $('pointKey').textContent=$('detail').checked?'■ Детали · 10 × 10 м':'● Точка прогулки'
+}
+const selected=svg(land,'rect',{width:step,height:step,fill:'#fff6a1','fill-opacity':.34,stroke:'#133e36','stroke-width':6})
+const focusBox=svg(plan,'rect',{width:step,height:step,fill:'none',stroke:'#143c34','stroke-dasharray':'11 7','stroke-width':3,class:'mark'})
+const placeNames=svg(plan,'g',{class:'mark'})
+for(const [x,z,title] of [[-1460,-100,'Нахимова'],[-704,-313,'Лопатинский сад'],[-185,-147,'Блонье'],[123,241,'пл. Победы'],[276,541,'Тенишевой']])
+  svg(placeNames,'text',{x,y:z,class:'place'}).textContent=title
+for(const [k,t] of Object.entries(labels)){
+  const count=ids.filter(id=>sectors[id].level===k).length
+  const label=t+' · '+count
+  const chip=add($('legend'),'span','')
+  add(chip,'i','').style.background=palette[k]
+  add(chip,'span',label)
+  if(count)$('filter').add(new Option(label,k))
+}
+add($('legend'),'span','● Точка прогулки',{id:'pointKey'})
+$('release').textContent='Сборка '+release+'  ·  Сетка '+step+' × '+step+' м'
+function details(parent,title){
+  const block=add(parent,'details','')
+  add(block,'summary',title)
+  return block
+}
+function show(id) {
+  const s=sectors[id]
+  $('code').textContent=id
+  $('state').textContent=labels[s.level]+' детализация'
+  $('state').style.color=s.level==='high'?'#06231c':''
+  $('state').style.background=palette[s.level]
+  $('title').textContent=s.title===id?'Край игровой зоны':s.title
+  $('metrics').textContent=s.area.toLocaleString('ru')+' м² · Центров зданий '+s.buildings+' · Точек тура '+s.views.length
+  $('next').textContent={
+    base:'Начните со знакомого ориентира, дорожки или входа во двор.',
+    spot:'Продолжите от знакомого места до соседнего дома. Добавьте входы, ограды или уличные детали.',
+    medium:'Загляните во дворы. Уточните фасады, дорожки и вывески по своим фотографиям.',
+    high:'Даже здесь можно добавить знакомую мелочь, поправить неточность или ускорить отрисовку.'
+  }[s.level]
+  const access=$('access')
+  access.replaceChildren()
+  const near=ids.filter(k=>Math.abs(sectors[k].x-s.x)+Math.abs(sectors[k].z-s.z)===step).flatMap(k=>sectors[k].views)
+  const views=s.views.length?s.views:near.slice().sort((a,b)=>Math.hypot(a[2]-s.x-100,a[3]-s.z-100)-Math.hypot(b[2]-s.x-100,b[3]-s.z-100)).slice(0,2)
+  if(views.length){
+    add(access,'small',s.views.length?'Открыть в локальной игре':'Точки входа в соседних секторах')
+    const list=views.length>2?details(access,'Точки прогулки · '+views.length):access
+    for(const [i,t] of views)add(list,'a',i+' · '+t+' ↗',{href:'http://127.0.0.1:18756/smolensk.html#view='+i,className:'action',target:'_blank',rel:'noopener'})
+    add(list,'small','Для перехода запустите node live.cjs.')
+  }
+  if(s.addresses.length||s.names.length) {
+    const more=details(access,'Адреса и ориентиры')
+    for(const t of [...s.names,...s.addresses])add(more,'p',t)
+  }
+  $('counts').replaceChildren()
+  for(const [name,n] of [['Квадраты с деталями',s.local.length],['Особые здания и постройки',s.custom],['Дома с витринами',s.shops],['Типовые фонари',s.lamps],['Типовые скамейки',s.benches]]){
+    const row=add($('counts'),'li',name)
+    add(row,'b',n)
+  }
+  const links=$('links')
+  links.replaceChildren()
+  add(links,'p','Можно сразу прислать правку любого размера. Заявка и оценка участка не нужны.')
+  add(links,'a','Pull Requests ↗',{href:repo+'/pulls'})
+  add(links,'a','Обсудить ↗',{href:repo+'/issues?q='+encodeURIComponent('"'+id+'" in:title,body')})
+}
+let matches=ids, current='', dragged=false, drag=null, vb=box.slice()
+function draw(){
+  placeNames.style.display=vb[2]<box[2]*.6?'none':''
+  for(let i=0;i<2;i++)vb[i]=Math.max(box[i],Math.min(box[i]+box[i+2]-vb[i+2],vb[i]))
+  plan.setAttribute('viewBox',vb.join(' '))
+}
+function select(id,zoom=false) {
+  if(!matches.includes(id))return
+  const s=sectors[id]
+  current=id
+  $('pick').value=id
+  for(const el of [selected,focusBox]){
+    el.setAttribute('x',s.x);el.setAttribute('y',s.z)
+  }
+  if(zoom) {
+    const factor=Math.min(.52,720/box[3])
+    vb=[s.x+step/2-box[2]*factor/2,s.z+step/2-box[3]*factor/2,box[2]*factor,box[3]*factor]
+    draw()
+  }
+  show(id)
+  if(location.hash!=='#'+id)location.replace('#'+id)
+}
+const norm=v=>v.toLowerCase().replaceAll('ё','е').replace(/[,«».]/g,' ').trim()
+const searchable=Object.fromEntries(ids.map(id=>{
+  const s=sectors[id]
+  return [id,norm([id,s.title,...s.names,...s.addresses,...s.views.map(v=>v[1])].join(' '))]
+}))
+function filter(preferred) {
+  const terms=norm($('search').value).split(/\s+/),state=$('filter').value
+  matches=ids.filter(id=>(!state||state===sectors[id].level)&&terms.every(t=>/^\d+$/.test(t)?searchable[id].split(/\s+/).includes(t):searchable[id].includes(t)))
+  $('pick').replaceChildren(...matches.map(id=>new Option(id+' · '+sectors[id].title,id)))
+  $('pick').disabled=!matches.length
+  for(const id of ids){
+    tiles[id].style.fill=matches.includes(id)?'':'#fcfcfa'
+    tiles[id].style.pointerEvents=matches.includes(id)?'':'none'
+  }
+  $('caption').textContent=matches.length?'Найдено '+matches.length+' из '+ids.length:'Ничего не найдено'
+  $('info').hidden=!matches.length
+  for(const el of [selected,focusBox])el.style.display=matches.length?'':'none'
+  vb=box.slice();draw()
+  if(matches.length)select(matches.includes(preferred)?preferred:matches[0], matches.length===1)
+}
+function reset(id){
+  $('search').value='';$('filter').value='';$('detail').checked=false;$('detail').onchange()
+  filter(id||'X-04Z-02')
+}
+$('search').oninput=()=>filter(current)
+$('filter').onchange=()=>filter(current)
+$('pick').onchange=e=>select(e.target.value,true)
+$('clear').onclick=()=>reset()
+window.onhashchange=()=>{
+  const id=location.hash.slice(1)
+  if(id!==current&&Object.hasOwn(sectors,id))reset(id)
+}
+function zoom(by,cx=vb[0]+vb[2]/2,cy=vb[1]+vb[3]/2) {
+  const f=Math.max(box[2]/9,Math.min(box[2],vb[2]*by))/vb[2]
+  vb=[cx+(vb[0]-cx)*f,cy+(vb[1]-cy)*f,vb[2]*f,vb[3]*f];draw()
+}
+$('plus').onclick=()=>zoom(.68)
+$('minus').onclick=()=>zoom(1.47)
+$('fit').onclick=()=>{vb=box.slice();draw()}
+plan.onwheel=e=>{
+  e.preventDefault()
+  const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(plan.getScreenCTM().inverse())
+  zoom(e.deltaY>0?1.18:.85,p.x,p.y)
+}
+plan.onpointerdown=e=>{
+  dragged=false
+  drag={x:e.clientX,y:e.clientY,v:vb.slice(),scale:plan.getScreenCTM().a}
+}
+plan.onpointermove=e=>{
+  if(!drag)return
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y
+  if(!dragged && Math.hypot(dx,dy)<5)return
+  dragged=true
+  plan.setPointerCapture(e.pointerId)
+  vb[0]=drag.v[0]-dx/drag.scale;vb[1]=drag.v[1]-dy/drag.scale;draw()
+}
+plan.onpointerup=plan.onpointercancel=plan.onpointerleave=()=>{drag=null}
+reset(location.hash.slice(1) || undefined)
+</script>
+</html>

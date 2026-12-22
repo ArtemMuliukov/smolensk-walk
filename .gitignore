@@ -1,0 +1,22 @@
+# Build output
+/smolensk*.html
+/live.json
+/work/
+/releases/
+/deploy/
+/private/
+.env
+.env.*
+*.key
+*.pem
+*.enc
+*.pfx
+*.log
+*.tmp
+*.bak
+*.zip
+.DS_Store
+Thumbs.db
+node_modules/
+__pycache__/
+

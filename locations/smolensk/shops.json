@@ -1,0 +1,119 @@
+[
+  {
+    "id": "237393590",
+    "name": "Блонь-Огонь",
+    "kind": "restaurant",
+    "street": "улица Ленина",
+    "num": "2/1",
+    "color": "#813926",
+    "source": "https://www.smoladmin.ru/o-smolenske/turizm/obekty-obschestvennogo-pitaniya/restorany/restoran-blon-ogon/"
+  },
+  {
+    "id": "237967337",
+    "name": "Coffee Like",
+    "kind": "cafe",
+    "street": "улица Ленина",
+    "num": "2А",
+    "color": "#26292c",
+    "source": "https://yandex.com/maps/org/coffee_like/124323372732/"
+  },
+  {
+    "id": "99066505",
+    "name": "Surf Coffee",
+    "kind": "cafe",
+    "street": "улица Ленина",
+    "num": "6/1",
+    "color": "#295456",
+    "source": "https://yandex.com/maps/org/surf_coffee_x_vinyl/209833096143/"
+  },
+  {
+    "id": "237393621",
+    "name": "Ланин",
+    "kind": "bistro",
+    "street": "улица Ленина",
+    "num": "7/2",
+    "color": "#6c362b",
+    "source": "https://yandex.com/maps/org/lanin_bistro/52760656870/"
+  },
+  {
+    "id": "99190274",
+    "name": "Искатели",
+    "kind": "cafe",
+    "street": "улица Ленина",
+    "num": "10",
+    "color": "#344738",
+    "source": "https://yandex.com.ge/maps/org/iskateli/122030519419/"
+  },
+  {
+    "id": "237393564",
+    "name": "Саквояжъ",
+    "kind": "gift",
+    "street": "улица Ленина",
+    "num": "11",
+    "color": "#61482e",
+    "source": "https://yandex.com/maps/org/sakvoyazh/229886001299/"
+  },
+  {
+    "id": "237393571",
+    "name": "Мелодия",
+    "kind": "music",
+    "street": "улица Ленина",
+    "num": "13",
+    "color": "#1a355a",
+    "source": "https://yandex.com/maps/org/melodiya/1014836142/"
+  },
+  {
+    "id": "239325944",
+    "name": "Самоваръ",
+    "kind": "bakery",
+    "street": "улица Ленина",
+    "num": "14",
+    "color": "#903725",
+    "source": "https://yandex.com/maps/org/samovar/111389951061/"
+  },
+  {
+    "id": "239325953",
+    "name": "Чихо",
+    "kind": "restaurant",
+    "street": "улица Ленина",
+    "num": "16",
+    "color": "#a32c21",
+    "source": "https://yandex.com/maps/org/chikho/238242115574/"
+  },
+  {
+    "id": "237230103",
+    "name": "Тайна",
+    "kind": "cafe",
+    "street": "Большая Советская улица",
+    "num": "8",
+    "color": "#54394d",
+    "source": "https://smolensk.yaspravka.com/kafe-tayna/"
+  },
+  {
+    "id": "13528214",
+    "name": "Гуру",
+    "kind": "restaurant",
+    "street": "Большая Советская улица",
+    "num": "20",
+    "color": "#5d3527",
+    "source": "https://www.smoladmin.ru/o-smolenske/turizm/obekty-obschestvennogo-pitaniya/restorany/restoran-gruzinskoj-kuhni-guru/"
+  },
+  {
+    "id": "239326018",
+    "name": "ECCO",
+    "kind": "shoes",
+    "street": "Большая Советская улица",
+    "num": "29А",
+    "color": "#232323",
+    "source": "https://www.ecco.ru/shops/90000418/"
+  },
+  {
+    "id": "239326031",
+    "name": "Пицца Chilli",
+    "kind": "pizza",
+    "street": "Большая Советская улица",
+    "num": "30/11",
+    "color": "#963022",
+    "source": "https://smolensk.yaspravka.com/pitstsa-chilli/"
+  }
+]

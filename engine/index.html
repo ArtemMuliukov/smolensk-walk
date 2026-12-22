@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{title}} · Прогулка</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10171d;color:#fff;font:15px/1.5 "Segoe UI",sans-serif;overflow:hidden}canvas{display:block}
+#menu{position:fixed;inset:0;background:linear-gradient(90deg,rgba(8,16,24,.82),transparent 68%),linear-gradient(0deg,#070e1885,transparent 36%);display:flex;flex-direction:column;justify-content:flex-end;align-items:start;padding:8vh 6vw}
+h1{font:500 clamp(54px,7vw,118px)/1.1 Georgia,serif;letter-spacing:-.05em;margin:8px 0 12px}
+small{font:600 11px/1.5 "Segoe UI";letter-spacing:.23em;text-transform:uppercase;color:#ffd69e}
+#status{color:#e5e9ec;letter-spacing:.03em}
+button{color:#151c20;border:none;background:#f8e4bf;font:600 16px "Segoe UI";padding:15px 26px;cursor:pointer;border-radius:4px;margin:26px 0}
+button:hover{background:#fff}button:disabled{opacity:.55}
+#help{display:flex;flex-wrap:wrap;gap:10px 20px;font-size:13px;color:#e3e3e3}
+b{color:white;font-weight:600;margin-right:5px}
+#fps,#info{position:fixed;top:15px;left:15px;background:#0d141bbd;border-radius:4px;padding:8px 12px;font:14px Consolas}
+#info{left:50%;transform:translateX(-50%);font:15px "Segoe UI"}
+#hud{position:fixed;inset:0;pointer-events:none}
+#compass{position:absolute;bottom:22px;left:22px;background:#0e1a20e8;border:1px solid #ffffff36;box-shadow:0 6px 21px #0005;border-radius:10px;overflow:hidden}
+#mini{width:clamp(210px,17vw,300px);height:clamp(136px,20vh,210px)}
+#place{padding:9px 13px 6px}
+#nearby{display:block;color:#cad5d6;font-size:12px}
+#hints{font-size:12px;padding:4px 13px 12px;color:#ffdcaa}
+kbd{font:600 11px "Segoe UI";color:white;padding:1px 5px;border:1px solid #ffffff57;border-radius:4px}
+.tag,#target{position:absolute;top:0;left:0;padding:5px 10px 6px;border-radius:4px;font-size:13px;font-weight:600;white-space:pre;background:#10212be0;box-shadow:0 2px 6px #0002}
+.tag{margin-top:-17px}
+.tag:after{content:'';position:absolute;left:50%;top:100%;height:17px;border-left:1px solid #ffffffc9}
+.land{color:#ffdc9c}
+#target{top:26px;left:50%;transform:translateX(-50%);color:#ffdc9c}
+#bearing{display:inline-block;font-size:20px;margin-right:10px}
+#atlas{position:fixed;inset:4vh 4vw;display:grid;grid-template-columns:clamp(230px,23vw,380px) 1fr;border-radius:12px;overflow:hidden;box-shadow:0 0 0 100vmax #081015b8;background:#101b22;border:1px solid #ffffff26;z-index:5}
+#atlas aside{padding:22px;display:flex;flex-direction:column;min-height:0}
+#atlas h2{margin:4px 0 16px;font:30px Georgia}
+#atlas input{width:100%;padding:12px 10px;color:white;font:14px "Segoe UI";background:#21323b;border:1px solid #51646e;border-radius:5px}
+#results{margin-top:12px;overflow:auto;scrollbar-color:#566770 transparent;scrollbar-width:thin}
+#atlas button,#mapbtn{font-size:14px;color:#fff;background:#283840;padding:10px 14px;margin:0;font-weight:500}
+#atlas button:hover,#mapbtn:hover{background:#405b67}
+#results button{display:block;text-align:left;width:100%;background:transparent;padding:10px 5px;border-bottom:1px solid #334249}
+#results button span,#distance{display:block;color:#a6bbc4;font-size:12px;margin-top:3px}
+#choice{padding:12px 0;border-bottom:1px solid #51646e;color:#ffe0ac}
+#choice button{padding:7px;margin:8px 4px 0 0;font-size:13px}
+#choice #clear{float:right;padding:0 6px;margin:0;font-size:18px}
+#choice #travel{background:#ffdfaa;color:#19282d}
+#mapframe{position:relative;min-width:0;min-height:0}
+#plan{width:100%;height:100%;position:absolute;inset:0;cursor:grab;touch-action:none}
+#plan:active{cursor:grabbing}
+#zoom{position:absolute;top:12px;left:12px;display:flex;gap:4px}
+#atlas #relief[aria-pressed=true]{background:#e3ba80;color:#142329}
+#atlas #relief{white-space:nowrap}
+@media(max-width:1030px){#zoom{flex-wrap:wrap;max-width:62%}}
+#atlas #close{position:absolute;top:12px;right:40px;background:#d7e5df;color:#132227}
+#credit{position:absolute;right:12px;bottom:8px;font-size:11px;color:#ccdadb}
+#maphint{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;background:#0b141ddd;padding:7px 12px;border-radius:4px;font-size:13px;color:#ffdfaa}
+#mapbtn{padding:15px 20px;font-size:16px;margin-left:12px}
+@media(max-height:650px){#compass{bottom:8px;left:8px}#mini{height:109px}#atlas{inset:1vh 1vw}}
+@media(max-width:850px){#atlas #close{top:auto;bottom:32px;right:14px}#zoom button{padding:8px}}
+[hidden]{display:none!important}footer{position:fixed;right:2vw;bottom:2vh;opacity:.84;font-size:11px}
+#view{touch-action:none}
+#menu{padding-right:calc(4vw + clamp(260px,24vw,360px) + 28px)}
+#places{position:absolute;top:8vh;right:4vw;bottom:9vh;width:clamp(260px,24vw,360px);overflow:auto;background:#0d141bcc;border:1px solid #ffffff26;border-radius:10px;padding:8px 16px 16px;scrollbar-color:#566770 transparent;scrollbar-width:thin}
+#places h3{font:600 11px/1.5 "Segoe UI";letter-spacing:.2em;text-transform:uppercase;color:#ffd69e;margin:14px 0 4px}
+#places button{display:block;width:100%;text-align:left;margin:0;padding:8px 4px;background:transparent;color:#fff;font:500 14px "Segoe UI";border-radius:0;border-bottom:1px solid #ffffff1c}
+#places button:hover{background:#ffffff14}#places button span{display:block;color:#a6bbc4;font-size:12px;font-weight:400}
+#modes{display:flex;flex-wrap:wrap;gap:8px;margin:-12px 0 18px}
+#modes button,#about{margin:0;padding:9px 13px;font:500 13px "Segoe UI";color:#fff;background:#283840}
+#modes button:hover,#about:hover{background:#405b67}#modes button[aria-pressed=true]{background:#e3ba80;color:#142329}
+#about{display:inline-block;border-radius:4px;text-decoration:none;margin-bottom:16px}
+#menubtn{position:absolute;top:12px;right:12px;margin:0;padding:9px 14px;font:500 14px "Segoe UI";color:#fff;background:#0d141bbd;border:1px solid #ffffff36;pointer-events:auto}
+#pad{position:absolute;right:14px;bottom:14px;display:grid;grid-template-columns:repeat(3,56px);grid-auto-rows:56px;gap:8px;pointer-events:auto}
+#pad button{margin:0;padding:0;font:600 22px "Segoe UI";color:#fff;background:#0e1a20c9;border:1px solid #ffffff40;border-radius:12px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#pad #run,#pad #padmap,#pad #padjump{font-size:13px}#pad button.on,#pad #padjump:active{background:#f8e4bfdd;color:#151c20}
+#pad #padjump{position:absolute;right:calc(100% + 8px);bottom:0;width:56px;height:56px}
+body:not(.touch) #pad,.touch #help,.touch #hints,#menu:not([hidden])~#hud #pad,#menu:not([hidden])~#hud #menubtn{display:none}
+.touch #mini{width:150px;height:96px}
+.touch #compass{max-width:calc(100vw - 230px)}
+@media(max-width:450px){.touch #pad #padjump{right:0;bottom:128px}.touch #mini{max-width:100%}}
+@media(max-width:900px),(max-height:560px){#menu{justify-content:flex-start;overflow:auto;padding:4vh 5vw}#places{position:static;width:100%;overflow:visible;margin-bottom:20px}footer{position:static;margin-top:8px}}
+#coordinates{display:block;color:#ffdb9c;font:13px/1.65 Consolas;margin-top:6px}
+#compare{display:inline-block;color:#bfdfdf;font-size:13px;margin:4px 0}
+#cursor{position:absolute;left:12px;bottom:50px;color:#cbe1df;font:12px Consolas;background:#0d191bd6;padding:6px;pointer-events:none}
+#atlas aside{min-width:0}#picked{overflow-wrap:anywhere}
+@media(max-width:980px){#maphint{max-width:90%;white-space:normal;text-align:center}#atlas aside{padding:10px}#atlas h2{font-size:23px}}
+</style>
+<canvas id="view"></canvas>
+<section id="menu"><small>{{subtitle}} &nbsp; / &nbsp; Пешая прогулка</small>
+<h1>{{title}}</h1><div id="status">Загружаем город…</div>
+<div><button id="go" disabled>Начать прогулку &nbsp; →</button><button id="mapbtn" disabled>Карта района</button></div>
+<div id="modes"></div>
+<a id="about" href="index.html">← О прогулке</a>
+<div id="help"><span><b>WASD</b> идти</span><span><b>Q E</b> поворот</span><span><b>Мышь</b> обзор</span><span><b>Shift</b> быстрее</span><span><b>Пробел</b> прыжок</span><span><b>M</b> карта</span><span><b>T</b> день / вечер</span><span><b>G</b> графика</span><span><b>H</b> метки</span><span><b>Esc</b> меню</span></div>
+<aside id="places"><h3>Загружаем места…</h3></aside>
+<footer>© OpenStreetMap contributors · ODbL &nbsp; · &nbsp; Poly Haven<details><summary style="cursor:pointer">Благодарности за прежние версии</summary>MakeHuman, пальто punkduck (CC BY 3.0), CMU mocap</details></footer></section>
+<div id="hud" hidden>
+  <div id="limit" hidden style="position:absolute;bottom:7vh;left:50%;transform:translateX(-50%);background:#14212ae6;color:#ffddac;padding:9px 16px;border-radius:4px">Граница прогулки · Проход закрыт</div>
+  <div id="compass"><canvas id="mini"></canvas>
+    <div id="place"><strong id="location"></strong><span id="nearby"></span></div>
+    <div id="hints"><kbd>M</kbd> Карта &nbsp; <kbd>Пробел</kbd> Прыжок</div>
+  </div>
+  <div id="target" hidden><span id="bearing">↑</span><span id="waypoint"></span></div>
+  <button id="menubtn">☰ Меню</button>
+  <div id="pad"><button data-key="KeyQ" aria-label="Повернуть влево">◀</button><button data-key="KeyW" aria-label="Вперёд">▲</button><button data-key="KeyE" aria-label="Повернуть вправо">▶</button><button id="run" aria-pressed="false">Бег</button><button data-key="KeyS" aria-label="Назад">▼</button><button id="padmap">Карта</button><button type="button" id="padjump">Прыжок</button></div>
+</div>
+<section id="atlas" hidden>
+  <aside>
+    <small>{{title}}</small><h2>Карта района</h2>
+    <input id="search" placeholder="Улица, дом или место" aria-label="Поиск адреса" autocomplete="off">
+    <div id="choice" hidden>
+      <button id="clear" title="Снять отметку">×</button><strong id="picked"></strong><div id="distance"></div>
+      <span id="coordinates"></span><a id="compare" target="_blank" rel="noopener noreferrer">Сверить на Яндекс Картах ↗</a><br>
+      <button id="travel">Перейти сюда</button><button id="follow">Идти пешком</button>
+    </div>
+    <div id="results"></div>
+  </aside>
+  <div id="mapframe">
+    <canvas id="plan"></canvas><div id="cursor" hidden></div>
+    <button id="close">Вернуться &nbsp; ×</button>
+    <div id="zoom"><button id="plus">+</button><button id="minus">−</button><button id="locate">Где я</button><button id="fit">Весь район</button><button id="relief" aria-pressed="false" hidden>Рельеф</button></div>
+    <div id="maphint"></div><div id="credit">© OpenStreetMap contributors · ODbL</div>
+  </div>
+</section>
+<div id="fps" hidden></div><div id="info" hidden></div>
+<script>window.addEventListener('error',e=>document.getElementById('status').textContent='Ошибка запуска · '+e.message)</script>
+<!-- CITY_BUNDLE --></html>
