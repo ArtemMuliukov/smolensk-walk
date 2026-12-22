@@ -1,5 +1,7 @@
 # Прогулка по Смоленску · Smolensk Walk
 
+**[Играть онлайн · Play online](https://walk.2-31-92-64.sslip.io/CityWalk/)** — в браузере, без установки / in the browser, nothing to install
+
 [Русский](#ru) · [English](#en)
 
 ![Громовая башня Смоленской крепости / Gromovaya Tower of the Smolensk Fortress](docs/gromovaya.jpg)
